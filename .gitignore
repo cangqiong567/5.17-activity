@@ -1,0 +1,7 @@
+# Claude local settings
+.claude/
+
+# Empty output files
+stderr.txt
+stdout.txt
+test_output.txt

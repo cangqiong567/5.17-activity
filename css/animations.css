@@ -1,0 +1,190 @@
+/* ═══════════════════════════════════════════════════════
+   云端筑梦师 - 动画效果
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 齿轮旋转 ── */
+@keyframes gear-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes gear-spin-slow {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes gear-spin-reverse {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+/* ── 蒸汽效果 ── */
+@keyframes steam-rise {
+  0%   { opacity: 0.6; transform: translateY(0) scaleX(1); }
+  50%  { opacity: 0.3; }
+  100% { opacity: 0; transform: translateY(-40px) scaleX(1.5); }
+}
+
+@keyframes steam-puff {
+  0%   { opacity: 0; transform: scale(0.5); }
+  30%  { opacity: 0.5; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(1.8) translateY(-20px); }
+}
+
+/* ── 金光扩散 ── */
+@keyframes gold-burst {
+  0%   { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0.8); }
+  100% { box-shadow: 0 0 0 30px rgba(212, 160, 23, 0); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { text-shadow: 0 0 8px rgba(212, 160, 23, 0.5); }
+  50%      { text-shadow: 0 0 20px rgba(240, 192, 64, 0.9), 0 0 40px rgba(212, 160, 23, 0.4); }
+}
+
+/* ── 面板入场 ── */
+@keyframes panel-slide-in {
+  0%   { opacity: 0; transform: translateX(60px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes panel-fade-in {
+  0%   { opacity: 0; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.panel.active {
+  animation: panel-fade-in 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ── 数字滚动 ── */
+@keyframes number-roll {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  50%  { opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.number-animate {
+  animation: number-roll 0.4s ease-out;
+}
+
+/* ── 奖励弹出 ── */
+@keyframes reward-pop {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.reward-anim {
+  animation: reward-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── 打字机效果 ── */
+@keyframes typewriter-blink {
+  0%, 100% { border-color: transparent; }
+  50%      { border-color: var(--clr-gold); }
+}
+
+.typewriter {
+  border-right: 2px solid var(--clr-gold);
+  animation: typewriter-blink 0.8s step-end infinite;
+  padding-right: 4px;
+}
+
+/* ── 浮动飘移（背景装饰） ── */
+@keyframes float-drift {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(10px, -15px) rotate(3deg); }
+  50%  { transform: translate(-5px, -25px) rotate(-2deg); }
+  75%  { transform: translate(-10px, -10px) rotate(1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes cloud-drift {
+  0%   { transform: translateX(-100px); opacity: 0; }
+  10%  { opacity: 0.06; }
+  90%  { opacity: 0.06; }
+  100% { transform: translateX(calc(100vw + 100px)); opacity: 0; }
+}
+
+/* ── 铆钉闪光 ── */
+@keyframes rivet-shine {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 0.7; }
+}
+
+/* ── 解锁光芒 ── */
+@keyframes unlock-glow {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(1.8) saturate(1.5); }
+  100% { filter: brightness(1); }
+}
+
+.unlock-anim {
+  animation: unlock-glow 0.8s ease-out;
+}
+
+/* ── 任务完成标记 ── */
+@keyframes check-stamp {
+  0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+  70%  { transform: scale(1.3) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.quest-complete-mark {
+  animation: check-stamp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── 摇晃（警告/错误） ── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+.shake-anim {
+  animation: shake 0.5s ease;
+}
+
+/* ── 进场渐显 ── */
+@keyframes fade-in-up {
+  0%   { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  animation: fade-in-up 0.4s ease-out;
+}
+
+/* ── 分段入场延迟 ── */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+.stagger-6 { animation-delay: 0.3s; }
+
+/* ── 背景粒子云层 ── */
+.cloud-layer {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+}
+
+.cloud-layer .cloud {
+  position: absolute;
+  width: 200px;
+  height: 60px;
+  background: radial-gradient(ellipse, rgba(255,255,240,0.5) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: cloud-drift linear infinite;
+}
+
+.cloud:nth-child(1) { top: 8%;  animation-duration: 35s; animation-delay: 0s; }
+.cloud:nth-child(2) { top: 22%; animation-duration: 42s; animation-delay: 5s; width: 260px; }
+.cloud:nth-child(3) { top: 45%; animation-duration: 38s; animation-delay: 12s; width: 180px; }
+.cloud:nth-child(4) { top: 65%; animation-duration: 45s; animation-delay: 20s; width: 300px; }
+.cloud:nth-child(5) { top: 78%; animation-duration: 40s; animation-delay: 28s; }

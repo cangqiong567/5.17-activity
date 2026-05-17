@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云端筑梦师 - 航空文明策略经营</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/animations.css">
+<style>
+  /* 确保页面立即可见 */
+  body { background: #1a0e08; color: #E8D5B0; font-family: 'Trebuchet MS','Microsoft YaHei',sans-serif; }
+  #app { display: flex !important; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部状态栏 -->
+  <div id="top-bar">
+    <div class="title"><span class="gear-icon">⚙️</span><span>云端筑梦师</span></div>
+    <div class="resources" id="top-resources">
+      <div class="resource-item gold"><span class="ricon">💰</span>0</div>
+      <div class="resource-item prestige"><span class="ricon">🏅</span>0</div>
+      <div class="resource-item parts"><span class="ricon">⚙️</span>0</div>
+      <div class="resource-item inspiration"><span class="ricon">🧠</span>0</div>
+    </div>
+    <div class="date-display" id="top-date">--</div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div id="main-content">
+
+    <!-- 时代选择面板（默认可见，带硬编码兜底） -->
+    <div class="panel active" id="panel-era-select">
+      <div class="panel-header"><h2>🕰️ 选择你的起点</h2></div>
+      <div class="panel-body" id="era-select-body">
+        <p style="text-align:center;padding:40px;color:var(--clr-text-dim);">⚙️ 加载中…如果长时间看到此文字，请检查浏览器控制台错误</p>
+      </div>
+    </div>
+
+    <!-- 主仪表盘 -->
+    <div class="panel" id="panel-dashboard">
+      <div class="panel-header"><h2>🏠 主仪表盘</h2><span id="dash-date" style="color:var(--clr-text-dim);font-family:var(--font-mono)"></span></div>
+      <div class="panel-body">
+        <div class="grid-2">
+          <div>
+            <div class="card mb-sm"><div class="card-header"><h4>🏢 公司概况</h4></div><div class="card-body" id="dash-company"></div></div>
+            <div class="card mb-sm"><div class="card-header"><h4>📊 经营数据</h4></div><div class="card-body" id="dash-finance"></div></div>
+          </div>
+          <div>
+            <div class="card mb-sm"><div class="card-header"><h4>📜 主线进度</h4></div><div class="card-body" id="dash-main-quest"></div></div>
+            <div class="card mb-sm"><div class="card-header"><h4>✈️ 机队概况</h4></div><div class="card-body" id="dash-fleet"></div></div>
+            <div class="card"><div class="card-header"><h4>⚡ 当前事件</h4></div><div class="card-body" id="dash-events"></div></div>
+          </div>
+        </div>
+        <div class="flex-center mt-md"><button class="btn btn-gold btn-large" onclick="advanceTime()">⏩ 推进时间（1个月）</button></div>
+      </div>
+    </div>
+
+    <!-- 研发实验室 -->
+    <div class="panel" id="panel-lab">
+      <div class="panel-header"><h2>🔬 研发实验室</h2><span style="color:var(--clr-text-dim);font-size:12px;" id="lab-era-label"></span></div>
+      <div class="panel-body">
+        <div class="grid-3" id="lab-tech-grid"></div>
+        <div id="lab-detail" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- 航线地图（地图主导） -->
+    <div class="panel" id="panel-routes">
+      <div class="panel-header"><h2>✈️ 航线网络</h2><span style="color:var(--clr-text-dim);font-size:12px;" id="routes-count">0 条航线</span></div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;padding:10px 14px;">
+        <!-- 大幅地图 -->
+        <div style="flex:1;min-height:380px;position:relative;border:1px solid var(--clr-brass-dark);border-radius:var(--radius-md);overflow:hidden;">
+          <canvas id="world-map-canvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+          <div id="map-hint" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#8B7B6B;font-size:11px;pointer-events:none;background:rgba(0,0,0,0.6);padding:4px 12px;border-radius:10px;">点击城市选择出发点 → 再点另一个城市开设航线 | 双击重置 | 滚轮缩放</div>
+        </div>
+        <!-- 底部：航线列表 + 创建表单（两栏） -->
+        <div style="display:flex;gap:10px;max-height:200px;">
+          <div class="card" style="flex:1;overflow-y:auto;" id="route-list">
+            <div class="card-header" style="position:sticky;top:0;background:rgba(40,20,10,0.95);z-index:1;"><h4>📋 已开设航线</h4></div>
+            <div class="card-body text-dim">暂无航线 — 在地图上点击两个城市来创建第一条航线</div>
+          </div>
+          <div class="card" style="flex:1;overflow-y:auto;">
+            <div class="card-header" style="position:sticky;top:0;background:rgba(40,20,10,0.95);z-index:1;"><h4>➕ 快速创建</h4></div>
+            <div class="card-body flex-col" style="gap:8px;">
+              <div><label class="text-dim" style="font-size:11px;">出发 → 目的</label>
+                <div class="flex-row" style="gap:4px;">
+                  <select id="route-from" style="flex:1;min-width:0;"></select>
+                  <span class="text-dim">→</span>
+                  <select id="route-to" style="flex:1;min-width:0;"></select>
+                </div>
+              </div>
+              <div><label class="text-dim" style="font-size:11px;">执飞机型</label><select id="route-aircraft" style="width:100%;"></select></div>
+              <div id="route-preview" class="text-dim" style="font-size:11px;"></div>
+              <button class="btn btn-gold btn-small" onclick="uiCreateRoute()">✈️ 开设航线</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 机库 -->
+    <div class="panel" id="panel-hangar">
+      <div class="panel-header"><h2>🛫 机库管理</h2><span style="color:var(--clr-text-dim);font-size:12px;" id="hangar-count"></span></div>
+      <div class="panel-body">
+        <div class="grid-3" id="hangar-aircraft-list"></div>
+        <div class="card mt-md">
+          <div class="card-header"><h4>🏭 制造新飞机</h4></div>
+          <div class="card-body flex-row" style="gap:12px;align-items:flex-end;flex-wrap:wrap;">
+            <div><label class="text-dim" style="font-size:11px;">选择型号</label><br><select id="build-template" style="min-width:160px;"></select></div>
+            <div><label class="text-dim" style="font-size:11px;">命名</label><br><input type="text" id="build-name" placeholder="为飞机命名" style="width:160px;"></div>
+            <button class="btn btn-gold btn-small" onclick="buildAircraft()">开始制造</button>
+          </div>
+          <div id="build-preview" class="card-body text-dim" style="font-size:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 任务日志 -->
+    <div class="panel" id="panel-quests">
+      <div class="panel-header"><h2>📋 任务日志</h2></div>
+      <div class="panel-body">
+        <div class="grid-2">
+          <div>
+            <div class="card mb-sm"><div class="card-header"><h4>🏁 主线任务</h4></div><div class="card-body" id="quest-main"></div></div>
+            <div class="card"><div class="card-header"><h4>🌿 支线任务</h4></div><div class="card-body" id="quest-side"></div></div>
+          </div>
+          <div>
+            <div class="card"><div class="card-header"><h4>🌌 番外任务 (IF)</h4></div><div class="card-body" id="quest-extra"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 知识图鉴 -->
+    <div class="panel" id="panel-knowledge">
+      <div class="panel-header"><h2>📚 知识图鉴</h2><span style="color:var(--clr-text-dim);font-size:12px;" id="knowledge-count"></span></div>
+      <div class="panel-body">
+        <div class="grid-3" id="knowledge-grid"></div>
+        <div id="knowledge-detail" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <!-- 存档管理 -->
+    <div class="panel" id="panel-saves">
+      <div class="panel-header"><h2>💾 存档管理</h2></div>
+      <div class="panel-body">
+        <div class="flex-between mb-sm"><span class="text-dim">手动存档 (10个槽位)</span><button class="btn btn-gold btn-small" onclick="manualSave()">💾 保存当前进度</button></div>
+        <div class="grid-2" id="manual-save-slots" style="margin-bottom:16px;"></div>
+        <div class="divider"></div>
+        <div class="flex-between mb-sm mt-sm"><span class="text-dim">自动存档 (3个槽位，轮转)</span></div>
+        <div class="grid-2" id="auto-save-slots"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 底部导航栏 -->
+  <div id="bottom-nav">
+    <button class="nav-btn" id="btn-nav-era" onclick="switchPanel('panel-era-select')"><span class="nav-icon">🕰️</span>选择时代</button>
+    <button class="nav-btn" id="btn-nav-dashboard" onclick="switchPanel('panel-dashboard')"><span class="nav-icon">🏠</span>主页面</button>
+    <button class="nav-btn" id="btn-nav-lab" onclick="switchPanel('panel-lab')"><span class="nav-icon">🔬</span>研发室</button>
+    <button class="nav-btn" id="btn-nav-routes" onclick="switchPanel('panel-routes')"><span class="nav-icon">✈️</span>航线图</button>
+    <button class="nav-btn" id="btn-nav-hangar" onclick="switchPanel('panel-hangar')"><span class="nav-icon">🛫</span>机库房</button>
+    <button class="nav-btn" id="btn-nav-quests" onclick="switchPanel('panel-quests')"><span class="nav-icon">📋</span>任务栏</button>
+    <button class="nav-btn" id="btn-nav-knowledge" onclick="switchPanel('panel-knowledge')"><span class="nav-icon">📚</span>知识库</button>
+    <button class="nav-btn" id="btn-nav-saves" onclick="switchPanel('panel-saves')"><span class="nav-icon">💾</span>存档室</button>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="js/utils/constants.js"></script>
+<script src="js/utils/helpers.js"></script>
+<script src="js/data/eras.js"></script>
+<script src="js/data/cities.js"></script>
+<script src="js/data/techtree.js"></script>
+<script src="js/data/aircraft.js"></script>
+<script src="js/data/quests.js"></script>
+<script src="js/data/events.js"></script>
+<script src="js/data/knowledge.js"></script>
+<script src="js/state.js"></script>
+<script src="js/systems/eraSystem.js"></script>
+<script src="js/systems/questSystem.js"></script>
+<script src="js/systems/techSystem.js"></script>
+<script src="js/systems/businessSystem.js"></script>
+<script src="js/systems/eventSystem.js"></script>
+<script src="js/systems/saveSystem.js"></script>
+<script src="js/map.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
